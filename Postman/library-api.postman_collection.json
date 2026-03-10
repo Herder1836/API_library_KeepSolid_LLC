@@ -1,0 +1,208 @@
+{
+    "info": {
+        "name": "Online Library API",
+        "_postman_id": "fixed-full-collection-123456",
+        "description": "Повна Postman Collection для онлайн-бібліотеки з автоматичним JWT, динамічним last_book_id і CSV експортом",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        { "key": "base_url", "value": "http://localhost:8000" },
+        { "key": "admin_token", "value": "" },
+        { "key": "client1_token", "value": "" },
+        { "key": "client2_token", "value": "" },
+        { "key": "new_client_token", "value": "" },
+        { "key": "last_book_id", "value": "" }
+    ],
+    "item": [
+        {
+            "name": "Auth",
+            "item": [
+                {
+                    "name": "Register New Client",
+                    "request": {
+                        "method": "POST",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"newclient@example.com\",\n  \"password\": \"client123\",\n  \"role\": \"client\"\n}"
+                        },
+                        "url": { "raw": "{{base_url}}/api/register", "host": ["{{base_url}}"], "path": ["api","register"] }
+                    },
+                    "event": [{
+                        "listen": "test",
+                        "script": {
+                            "exec": [
+                                "var jsonData = pm.response.json();",
+                                "if(jsonData.access_token){",
+                                "    pm.collectionVariables.set('new_client_token', jsonData.access_token);",
+                                "} else {",
+                                "    console.log('No access_token returned!');",
+                                "}"
+                            ],
+                            "type": "text/javascript"
+                        }
+                    }]
+                },
+                {
+                    "name": "Login Admin",
+                    "request": {
+                        "method": "POST",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"admin123\"\n}" },
+                        "url": { "raw": "{{base_url}}/api/login", "host": ["{{base_url}}"], "path": ["api","login"] }
+                    },
+                    "event": [{
+                        "listen": "test",
+                        "script": {
+                            "exec": [
+                                "var jsonData = pm.response.json();",
+                                "if(jsonData.access_token){ pm.collectionVariables.set('admin_token', jsonData.access_token); }"
+                            ],
+                            "type": "text/javascript"
+                        }
+                    }]
+                },
+                {
+                    "name": "Login Client1",
+                    "request": {
+                        "method": "POST",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": { "mode": "raw", "raw": "{\n  \"email\": \"client1@example.com\",\n  \"password\": \"client123\"\n}" },
+                        "url": { "raw": "{{base_url}}/api/login", "host": ["{{base_url}}"], "path": ["api","login"] }
+                    },
+                    "event": [{
+                        "listen": "test",
+                        "script": {
+                            "exec": [
+                                "var jsonData = pm.response.json();",
+                                "if(jsonData.access_token){ pm.collectionVariables.set('client1_token', jsonData.access_token); }"
+                            ],
+                            "type": "text/javascript"
+                        }
+                    }]
+                },
+                {
+                    "name": "Login Client2",
+                    "request": {
+                        "method": "POST",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": { "mode": "raw", "raw": "{\n  \"email\": \"client2@example.com\",\n  \"password\": \"client123\"\n}" },
+                        "url": { "raw": "{{base_url}}/api/login", "host": ["{{base_url}}"], "path": ["api","login"] }
+                    },
+                    "event": [{
+                        "listen": "test",
+                        "script": {
+                            "exec": [
+                                "var jsonData = pm.response.json();",
+                                "if(jsonData.access_token){ pm.collectionVariables.set('client2_token', jsonData.access_token); }"
+                            ],
+                            "type": "text/javascript"
+                        }
+                    }]
+                },
+                {
+                    "name": "Login New Client",
+                    "request": {
+                        "method": "POST",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": { "mode": "raw", "raw": "{\n  \"email\": \"newclient@example.com\",\n  \"password\": \"client123\"\n}" },
+                        "url": { "raw": "{{base_url}}/api/login", "host": ["{{base_url}}"], "path": ["api","login"] }
+                    },
+                    "event": [{
+                        "listen": "test",
+                        "script": {
+                            "exec": [
+                                "var jsonData = pm.response.json();",
+                                "if(jsonData.access_token){ pm.collectionVariables.set('new_client_token', jsonData.access_token); }"
+                            ],
+                            "type": "text/javascript"
+                        }
+                    }]
+                }
+            ]
+        },
+        {
+            "name": "Books",
+            "item": [
+                {
+                    "name": "Список всіх книг (зберегти last_book_id)",
+                    "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/books", "host": ["{{base_url}}"], "path": ["api","books"] } },
+                    "event": [{
+                        "listen": "test",
+                        "script": {
+                            "exec": [
+                                "var jsonData = pm.response.json();",
+                                "if(jsonData.length > 0){ pm.collectionVariables.set('last_book_id', jsonData[0].id); }"
+                            ],
+                            "type": "text/javascript"
+                        }
+                    }]
+                },
+                {
+                    "name": "Інформація про книгу (динамічний ID)",
+                    "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/books/{{last_book_id}}", "host": ["{{base_url}}"], "path": ["api","books","{{last_book_id}}"] } }
+                },
+                {
+                    "name": "Додати книгу (Admin)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            { "key": "Authorization", "value": "Bearer {{admin_token}}" },
+                            { "key": "Content-Type", "value": "application/json" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"title\": \"Нова книга\",\n  \"description\": \"Опис нової книги\",\n  \"published_year\": 2026,\n  \"authors\": [1,2],\n  \"genres\": [1,3]\n}"
+                        },
+                        "url": { "raw": "{{base_url}}/api/books", "host": ["{{base_url}}"], "path": ["api","books"] }
+                    }
+                },
+                {
+                    "name": "Видалити книгу (Admin)",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+                        "url": { "raw": "{{base_url}}/api/books/{{last_book_id}}", "host": ["{{base_url}}"], "path": ["api","books","{{last_book_id}}"] }
+                    }
+                },
+                {
+                    "name": "Експорт CSV (Admin)",
+                    "request": {
+                        "method": "GET",
+                        "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+                        "url": { "raw": "{{base_url}}/api/books/export/csv", "host": ["{{base_url}}"], "path": ["api","books","export","csv"] }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Favorites",
+            "item": [
+                {
+                    "name": "Додати у вибране (Client1)",
+                    "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{client1_token}}" }], "url": { "raw": "{{base_url}}/api/favorites/{{last_book_id}}", "host": ["{{base_url}}"], "path": ["api","favorites","{{last_book_id}}"] } }
+                },
+                {
+                    "name": "Список вибраного (Client1)",
+                    "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{client1_token}}" }], "url": { "raw": "{{base_url}}/api/favorites", "host": ["{{base_url}}"], "path": ["api","favorites"] } }
+                },
+                {
+                    "name": "Додати у вибране (Client2)",
+                    "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{client2_token}}" }], "url": { "raw": "{{base_url}}/api/favorites/{{last_book_id}}", "host": ["{{base_url}}"], "path": ["api","favorites","{{last_book_id}}"] } }
+                },
+                {
+                    "name": "Список вибраного (Client2)",
+                    "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{client2_token}}" }], "url": { "raw": "{{base_url}}/api/favorites", "host": ["{{base_url}}"], "path": ["api","favorites"] } }
+                },
+                {
+                    "name": "Додати у вибране (New Client)",
+                    "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{new_client_token}}" }], "url": { "raw": "{{base_url}}/api/favorites/{{last_book_id}}", "host": ["{{base_url}}"], "path": ["api","favorites","{{last_book_id}}"] } }
+                },
+                {
+                    "name": "Список вибраного (New Client)",
+                    "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{new_client_token}}" }], "url": { "raw": "{{base_url}}/api/favorites", "host": ["{{base_url}}"], "path": ["api","favorites"] } }
+                }
+            ]
+        }
+    ]
+}

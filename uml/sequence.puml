@@ -1,0 +1,14 @@
+@startuml Sequence_ДодатиВибране
+
+actor Користувач
+participant "КонтролерВибране" as CV
+participant "Модель Книга" as К
+participant "Модель Користувач" as U
+
+Користувач -> CV : POST /api/favorites/{book_id} (JWT)
+CV -> U : auth()->user()
+CV -> К : find(book_id)
+CV -> U : вибране()->syncWithoutDetaching(book_id)
+CV --> Користувач : 200 OK, {"повідомлення": "Книга додана у вибране"}
+
+@enduml

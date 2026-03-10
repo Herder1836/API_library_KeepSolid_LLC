@@ -1,0 +1,57 @@
+@startuml ERD_OnlineLibrary_UA
+!define Table(name,desc) class name as "desc" << (T,#FFAAAA) >>
+!define PK(x) <b>x</b>
+
+Table(User, "Користувач") {
+  PK(id) : int
+  email : string
+  password : string
+  role : string
+  created_at : timestamp
+  updated_at : timestamp
+}
+
+Table(Book, "Книга") {
+  PK(id) : int
+  title : string
+  description : text
+  published_year : int
+  created_at : timestamp
+  updated_at : timestamp
+}
+
+Table(Author, "Автор") {
+  PK(id) : int
+  name : string
+}
+
+Table(Genre, "Жанр") {
+  PK(id) : int
+  name : string
+}
+
+Table(Favorite, "Вибране") {
+  PK(user_id) : int
+  PK(book_id) : int
+}
+
+Table(BookAuthors, "Зв'язок книга-автор") {
+  PK(book_id) : int
+  PK(author_id) : int
+}
+
+Table(BookGenres, "Зв'язок книга-жанр") {
+  PK(book_id) : int
+  PK(genre_id) : int
+}
+
+' Зв'язки
+User "1" -- "0..*" Favorite
+Book "1" -- "0..*" Favorite
+
+Book "1" -- "0..*" BookAuthors
+Author "1" -- "0..*" BookAuthors
+
+Book "1" -- "0..*" BookGenres
+Genre "1" -- "0..*" BookGenres
+@enduml
